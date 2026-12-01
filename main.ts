@@ -3,6 +3,7 @@ import makeWASocket, {
     Browsers,
     makeCacheableSignalKeyStore,
     useMultiFileAuthState,
+    fetchLatestWaWebVersion,
     type WAMessage
 } from "@whiskeysockets/baileys";
 import { pino } from "pino";
@@ -41,7 +42,10 @@ async function startSock() {
     const {state, saveCreds } = await useMultiFileAuthState('baileys_auth_info');
 
 
+    const { version } = await fetchLatestWaWebVersion();
+
     sock = makeWASocket({
+        version: version,
         logger: logger,
         auth: {
             creds: state.creds,
@@ -49,7 +53,8 @@ async function startSock() {
         },
         generateHighQualityLinkPreview: true,
         cachedGroupMetadata: async (jid) => groupMetadataCache.get(jid),
-        shouldSyncHistoryMessage: () => false
+        shouldSyncHistoryMessage: () => false,
+
     });
 
     sock.ev.on("connection.update", async (update) => {
